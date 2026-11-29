@@ -15,7 +15,7 @@
         max-width: 1100px;
         margin: 0 auto;
         min-height: 100vh;
-        padding: 24px 16px 32px;
+        padding: 24px 16px calc(80px + 32px);
       }
 
       .card {
@@ -283,7 +283,7 @@
         }
       }
     </style>
-  </head>
+      <link rel="stylesheet" href="./css/theme.css" /></head>
   <body>
     <div class="shell">
       <div class="card">
@@ -334,6 +334,15 @@
       </div>
     </div>
 
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <a href="./map.html">地図</a>
+      <a href="./problem.html">問題</a>
+      <a href="./home.html">授業</a>
+      <a href="./cards.html">カード</a>
+      <a href="./files.html">ファイル</a>
+    </nav>
+
+    <script type="module" src="./js/theme.js"></script>
     <script type="module" src="./firebase.js?v=20260922-folder2"></script>
     <script type="module" src="./auth.js?v=20260922-folder2"></script>
     <script type="module" src="./js/auth/auth-guard.js?v=20260922-folder2"></script>
@@ -341,3 +350,5 @@
     <script src="./js/version.js?v=20260922"></script>
   </body>
 </html>
+
+

@@ -11,16 +11,57 @@
       .map-head { display: flex; align-items: center; gap: 24px; padding: 18px 16px 10px; }
       .map-head a { color: #111; font-size: 1.8rem; text-decoration: none; line-height: 1; }
       .map-head h1 { margin: 0; font-size: 1.2rem; font-weight: 400; }
-      .map-main { flex: 1; padding: 28px 18px 90px; }
+      .map-main { flex: 1; padding: 28px 18px 110px; }
       .map-placeholder { min-height: 430px; border: 2px dashed #0871a7; background: #f8fbff; display: grid; place-items: center; text-align: center; color: #163b63; padding: 20px; }
       .map-placeholder strong { display: block; margin-bottom: 10px; font-size: 1.3rem; font-weight: 400; }
       .map-placeholder p { margin: 0; color: #555; line-height: 1.6; }
-      .map-bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); min-height: 58px; border-top: 1px solid #111; margin-top: auto; }
-      .map-bottom-nav a { display: grid; place-items: center; color: #111; border-right: 1px solid #111; font-size: .8rem; text-decoration: none; }
-      .map-bottom-nav a:last-child { border-right: 0; }
-      .map-bottom-nav .active { position: relative; width: 78px; height: 78px; margin: -25px auto 0; border: 2px solid #8f4612; border-radius: 50%; background: #f2762b; color: #fff; font-size: 1rem; z-index: 1; }
-      @media (min-width: 700px) { .map-shell { margin-top: 24px; min-height: 720px; } }
+      @media (min-width: 700px) {
+        body { background: #f0f3f6; color: #1b2430; }
+        .map-shell {
+          width: calc(100% - 64px);
+          max-width: 1280px;
+          min-height: calc(100vh - 48px);
+          margin: 24px auto;
+          border: 1px solid #dce3eb;
+          border-radius: 12px;
+          background: #fff;
+          box-shadow: 0 12px 32px rgba(22, 59, 99, .08);
+        }
+        .map-head { gap: 16px; padding: 20px 28px 16px; }
+        .map-head a {
+          display: grid;
+          place-items: center;
+          width: 44px;
+          height: 44px;
+          border: 1px solid #dce3eb;
+          border-radius: 8px;
+          background: #f8fafc;
+          color: #163b63;
+          font-size: 1.5rem;
+        }
+        .map-head h1 { font-size: 1.35rem; font-weight: 700; }
+        .map-main { padding: 8px 28px 112px; }
+        .map-placeholder {
+          min-height: min(70vh, 760px);
+          border: 1px solid #d8e1eb;
+          border-radius: 10px;
+          background-color: #f8fafc;
+          background-image: linear-gradient(#e9eef3 1px, transparent 1px), linear-gradient(90deg, #e9eef3 1px, transparent 1px);
+          background-size: 32px 32px;
+        }
+        .map-placeholder > div {
+          max-width: 420px;
+          padding: 28px 36px;
+          border: 1px solid #dce3eb;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, .94);
+        }
+        .map-placeholder strong { font-size: 1.4rem; font-weight: 700; }
+        .map-placeholder p { font-size: .95rem; }
+      }
     </style>
+      <link rel="stylesheet" href="./css/theme.css?v=20261129-dark-problem" />
+    <script src="./js/theme.js?v=20261129"></script>
   </head>
   <body>
     <main class="map-shell">
@@ -28,8 +69,8 @@
       <section class="map-main">
         <div class="map-placeholder"><div><strong>校内地図</strong><p>地図データを準備中です。<br />準備ができ次第、ここに表示します。</p></div></div>
       </section>
-      <nav class="map-bottom-nav" aria-label="メインメニュー">
-        <a class="active" href="./map.html">地図</a><a href="./problem.html">問題</a><a href="./home.html">授業</a><a href="#">カード</a><a href="./files.html">ファイル</a>
+      <nav class="bottom-nav" aria-label="メインメニュー">
+        <a class="active" href="./map.html" aria-current="page">地図</a><a href="./problem.html">問題</a><a href="./home.html">授業</a><a href="./cards.html">カード</a><a href="./files.html">ファイル</a>
       </nav>
     </main>
   </body>

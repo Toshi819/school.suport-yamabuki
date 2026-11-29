@@ -8,11 +8,18 @@
   if (registerBtn) {
     registerBtn.addEventListener("click", async () => {
       const username = document.getElementById("username").value.trim();
+      const emailInput = document.getElementById("email");
+      const email = emailInput.value.trim();
       const password = document.getElementById("password").value;
       const passwordConfirm = document.getElementById("passwordConfirm").value;
 
-      if (!username || !password) {
-        alert("ユーザー名とパスワードを入力してください");
+      if (!username || !email || !password) {
+        alert("ユーザー名、メールアドレス、パスワードを入力してください");
+        return;
+      }
+
+      if (!emailInput.validity.valid) {
+        emailInput.reportValidity();
         return;
       }
 
@@ -28,12 +35,28 @@
           window.studyhubAuth.setCurrentUser(null);
         }
         sessionStorage.setItem("studyhub_registration_in_progress", "true");
-        await registerWithEmail(username, password);
+        await registerWithEmail(username, email, password);
         const currentUser = window.studyhubAuth?.getCurrentUser?.();
         if (!currentUser) {
           throw new Error("ユーザー情報の保存に失敗しました");
         }
-        alert("登録が完了しました");
+        const authUser = window.studyhubFirebase?.auth?.currentUser;
+        let verificationEmailSent = false;
+        if (authUser?.email && !authUser.emailVerified && window.studyhubFirebase?.auth?.sendEmailVerification) {
+          try {
+            await window.studyhubFirebase.auth.sendEmailVerification(authUser);
+            verificationEmailSent = true;
+          } catch (verificationError) {
+            console.warn("Verification email could not be sent after registration.", verificationError);
+          }
+        }
+        if (verificationEmailSent) {
+          alert(`${authUser.email} に確認メールを送信しました。メール内のリンクを開いてください。`);
+        } else if (authUser?.emailVerified) {
+          alert("登録が完了しました。メールアドレスは確認済みです。");
+        } else {
+          alert("登録が完了しましたが、確認メールを送信できませんでした。本人確認画面から再送してください。");
+        }
         window.location.href = "./schedule-plan.html";
       } catch (error) {
         sessionStorage.removeItem("studyhub_registration_in_progress");
@@ -57,3 +80,4 @@
     });
   }
 })();
+

@@ -74,6 +74,20 @@
     }
   }
 
+  function getMaxPeriod() {
+    // 授業が存在する最大時限を取得
+    let maxPeriod = 0;
+    dayNames.forEach((day) => {
+      periods.forEach((period) => {
+        const select = form.elements.namedItem(`${day}_${period}`);
+        if (select?.value) {
+          maxPeriod = Math.max(maxPeriod, Number(period));
+        }
+      });
+    });
+    return maxPeriod;
+  }
+
   function renderGrid() {
     const selectedValues = {};
     if (form) {
@@ -87,7 +101,10 @@
     grid.appendChild(Object.assign(document.createElement("div"), { className: "cell head" }));
     dayNames.forEach((day) => grid.appendChild(Object.assign(document.createElement("div"), { className: "cell head", textContent: day })));
 
-    periods.forEach((period) => {
+    const maxPeriod = getMaxPeriod();
+    const displayPeriods = maxPeriod > 0 ? periods.filter((p) => p <= maxPeriod) : [1, 2, 3, 4, 5, 6];
+
+    displayPeriods.forEach((period) => {
       grid.appendChild(Object.assign(document.createElement("div"), { className: "cell period-label", textContent: `${period}限` }));
       dayNames.forEach((day) => {
         const wrapper = document.createElement("div");
@@ -128,7 +145,10 @@
       mobileGrid.appendChild(Object.assign(document.createElement("div"), { className: "mobile-cell header", textContent: day }));
     });
 
-    periods.forEach((period) => {
+    const maxPeriod = getMaxPeriod();
+    const displayPeriods = maxPeriod > 0 ? periods.filter((p) => p <= maxPeriod) : [1, 2, 3, 4, 5, 6];
+
+    displayPeriods.forEach((period) => {
       mobileGrid.appendChild(Object.assign(document.createElement("div"), { className: "mobile-cell period", textContent: `${period}限` }));
       dayNames.forEach((day) => {
         const cell = document.createElement("div");

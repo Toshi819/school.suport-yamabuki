@@ -23,20 +23,20 @@
 
   if (loginBtn) {
     loginBtn.addEventListener("click", async () => {
-      const username = document.getElementById("username").value.trim();
+      const emailOrUsername = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
 
-      if (!username || !password) {
-        alert("ユーザー名とパスワードを入力してください");
+      if (!emailOrUsername || !password) {
+        alert("メールアドレスまたはユーザー名とパスワードを入力してください");
         return;
       }
 
       try {
-        const result = await loginWithEmail(username, password);
+        const result = await loginWithEmail(emailOrUsername, password);
         await redirectAfterLogin(result?.user || result?.profile || window.studyhubAuth?.getCurrentUser?.());
       } catch (error) {
         console.error(error);
-        alert("ログインに失敗しました。ユーザー名とパスワードを確認してください。");
+        alert("ログインに失敗しました。メールアドレスまたはユーザー名とパスワードを確認してください。");
       }
     });
   }
@@ -68,3 +68,4 @@
     }
   });
 })();
+

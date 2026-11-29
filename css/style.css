@@ -40,7 +40,7 @@ button, input {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
-  padding: 20px 16px 32px;
+  padding: 20px 16px calc(80px + max(16px, env(safe-area-inset-bottom)));
 }
 
 .card {
@@ -58,4 +58,56 @@ button, input {
   border-radius: 20px;
   box-shadow: var(--shadow);
   border: 1px solid rgba(22, 59, 99, 0.08);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 60px;
+  background: var(--card);
+  border-top: 1px solid rgba(22, 59, 99, 0.12);
+  box-shadow: 0 -4px 16px rgba(22, 59, 99, 0.08);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  height: 100%;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: color 200ms ease;
+}
+
+.bottom-nav a:hover {
+  color: var(--blue);
+}
+
+.bottom-nav a.active {
+  color: var(--blue);
+  font-weight: 700;
+  border-bottom: 3px solid var(--blue);
+}
+
+@media (max-width: 620px) {
+  .bottom-nav {
+    height: 56px;
+  }
+  
+  .bottom-nav a {
+    font-size: 0.7rem;
+    gap: 2px;
+  }
 }

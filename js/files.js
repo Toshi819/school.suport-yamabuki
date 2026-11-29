@@ -2,17 +2,26 @@
   const { auth, db, storage, storageApi } = window.studyhubFirebase || {};
   const classSelect = document.getElementById("classSelect");
   const classFolderList = document.getElementById("classFolderList");
+  const filesSidebar = document.querySelector(".files-sidebar");
   const folderSelect = document.getElementById("folderSelect");
   const createFolderButton = document.getElementById("createFolderButton");
   const fileInput = document.getElementById("fileInput");
   const form = document.getElementById("filesForm");
   const list = document.getElementById("fileList");
   const status = document.getElementById("filesStatus");
+  const fileSearch = document.getElementById("fileSearch");
+  const fileSort = document.getElementById("fileSort");
+  const fileCount = document.getElementById("fileCount");
+  const filesEmptyState = document.getElementById("filesEmptyState");
+  const filesSearchEmpty = document.getElementById("filesSearchEmpty");
+  const filesListViewButton = document.getElementById("filesListView");
+  const filesGridViewButton = document.getElementById("filesGridView");
   const requestedSubjectId = new URLSearchParams(window.location.search).get("subjectId") || "";
   const requestedClassId = new URLSearchParams(window.location.search).get("classId") || "";
   const fromClassMenu = new URLSearchParams(window.location.search).get("from") === "class-menu";
   let classes = [];
   let folders = [];
+  let fileViewMode = "list";
   const fileViewerModal = document.getElementById("fileViewerModal");
   const fileViewerPanel = document.querySelector(".file-viewer-panel");
   const fileViewerContent = document.getElementById("fileViewerContent");
@@ -38,6 +47,7 @@
 
   if (fromClassMenu) {
     classFolderList.hidden = true;
+    if (filesSidebar) filesSidebar.hidden = true;
     const classField = classSelect.closest("label");
     if (classField) classField.hidden = true;
     showStatus("授業資料を読み込んでいます。");
@@ -45,6 +55,41 @@
 
   function getUser() {
     return auth?.currentUser || null;
+  }
+
+  function getTimestamp(value) {
+    if (typeof value?.toMillis === "function") return value.toMillis();
+    if (typeof value?.seconds === "number") return value.seconds * 1000;
+    const timestamp = Date.parse(value || "");
+    return Number.isNaN(timestamp) ? 0 : timestamp;
+  }
+
+  function applyFileView() {
+    const searchTerm = fileSearch.value.trim().toLocaleLowerCase("ja");
+    const rows = Array.from(list.querySelectorAll(".file-row"));
+    const sortMode = fileSort.value;
+    rows.sort((left, right) => {
+      if (sortMode === "name") return left.dataset.fileName.localeCompare(right.dataset.fileName, "ja");
+      if (sortMode === "size") return Number(right.dataset.fileSize) - Number(left.dataset.fileSize);
+      return Number(right.dataset.createdAt) - Number(left.dataset.createdAt);
+    });
+
+    let visibleCount = 0;
+    rows.forEach((row) => {
+      const matches = !searchTerm || row.dataset.searchText.includes(searchTerm);
+      row.hidden = !matches;
+      if (matches) visibleCount += 1;
+      list.appendChild(row);
+    });
+
+    list.classList.toggle("grid-view", fileViewMode === "grid");
+    list.classList.toggle("list-view", fileViewMode === "list");
+    fileCount.textContent = `${visibleCount}件`;
+    filesSearchEmpty.hidden = !searchTerm || visibleCount > 0;
+    filesListViewButton.classList.toggle("active", fileViewMode === "list");
+    filesGridViewButton.classList.toggle("active", fileViewMode === "grid");
+    filesListViewButton.setAttribute("aria-pressed", String(fileViewMode === "list"));
+    filesGridViewButton.setAttribute("aria-pressed", String(fileViewMode === "grid"));
   }
 
   function filesPathFor(uid, subjectId, folderId = "root") {
@@ -120,7 +165,12 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "class-folder-card";
-        button.innerHTML = `<strong>${item.name || "授業"}</strong><small>${item.day || "-"}${item.period || "-"}限</small>`;
+        button.dataset.subjectId = item.id;
+        const name = document.createElement("strong");
+        name.textContent = item.name || "授業";
+        const schedule = document.createElement("small");
+        schedule.textContent = `${item.day || "-"}${item.period || "-"}限`;
+        button.append(name, schedule);
         button.addEventListener("click", async () => {
           classSelect.value = item.id;
           document.querySelectorAll(".class-folder-card").forEach((card) => card.classList.remove("active"));
@@ -133,25 +183,29 @@
       classes.forEach((item) => classSelect.add(new Option(classLabel(item), item.id)));
     }
     const classField = classSelect.closest("label");
-    if (fromClassMenu || requestedSubjectId || requestedClassId) {
-      classFolderList.hidden = true;
-      if (classField) classField.hidden = true;
-    } else {
-      classFolderList.hidden = false;
-      if (classField) classField.hidden = false;
-    }
+    const hideClassPicker = fromClassMenu || requestedSubjectId || requestedClassId;
+    classFolderList.hidden = hideClassPicker;
+    if (filesSidebar) filesSidebar.hidden = hideClassPicker;
+    if (classField) classField.hidden = hideClassPicker;
     if (!classes.length) {
       showStatus("時間割に登録された授業がありません。");
+      filesEmptyState.hidden = false;
+      filesEmptyState.textContent = "まず時間割に授業を登録してください。";
+      applyFileView();
       return;
     }
     const initialSubject = requestedSubjectId || requestedClassId;
     const targetClass = classes.find((item) => item.id === initialSubject || item.subjectId === initialSubject || item.id === requestedClassId);
-    if (targetClass) {
-      if (fromClassMenu) {
-        classSelect.add(new Option(classLabel(targetClass), targetClass.id));
+    const selectedClass = targetClass || classes.find((item) => item.id === classSelect.value) || classes[0];
+    if (selectedClass) {
+      if (fromClassMenu && !Array.from(classSelect.options).some((option) => option.value === selectedClass.id)) {
+        classSelect.add(new Option(classLabel(selectedClass), selectedClass.id));
       }
-      classSelect.value = targetClass.id;
-      showStatus(`${targetClass.name || "授業"}の資料を表示しています。`);
+      classSelect.value = selectedClass.id;
+      showStatus(`${selectedClass.name || "授業"}の資料`);
+      classFolderList.querySelectorAll(".class-folder-card").forEach((button) => {
+        button.classList.toggle("active", button.dataset.subjectId === selectedClass.id);
+      });
     }
     await loadFolders();
     await loadFiles();
@@ -239,44 +293,79 @@
     const subjectId = classSelect.value;
     const folderId = folderSelect.value || "root";
     list.innerHTML = "";
-    if (!user || !subjectId) return;
+    filesEmptyState.hidden = true;
+    filesSearchEmpty.hidden = true;
+    if (!user || !subjectId) {
+      filesEmptyState.hidden = false;
+      filesEmptyState.textContent = "授業を選択すると資料が表示されます。";
+      applyFileView();
+      return;
+    }
     const filesPath = filesPathFor(user.uid, subjectId, folderId);
     const snapshot = await db.collection(filesPath).get();
     if (!snapshot.docs.length) {
-      list.textContent = "この授業の資料はまだありません。";
+      filesEmptyState.hidden = false;
+      filesEmptyState.textContent = "この場所には資料がありません。上の「資料を追加」から追加できます。";
+      applyFileView();
       return;
     }
     snapshot.docs.forEach((item) => {
       const data = item.data();
       const row = document.createElement("div");
       row.className = "file-row";
-      const info = document.createElement("div");
-      const previewWrapper = document.createElement("div");
-      previewWrapper.className = "file-preview";
       const contentType = String(data.contentType || "");
+      const fileName = String(data.name || item.id);
+      const info = document.createElement("div");
+      info.className = "file-info";
+      const name = document.createElement("strong");
+      name.textContent = fileName;
+      name.title = fileName;
+      const metadata = document.createElement("div");
+      metadata.className = "file-meta";
+      metadata.textContent = `${Math.ceil(Number(data.size || 0) / 1024)}KB / ${contentType || "形式不明"}`;
+      info.append(name, metadata);
+
+      let previewWrapper;
       if (contentType.startsWith("image/")) {
-        previewWrapper.innerHTML = `<img src="${data.downloadUrl || ""}" alt="${data.name || item.id}" />`;
+        previewWrapper = document.createElement("div");
+        previewWrapper.className = "file-preview";
+        const image = document.createElement("img");
+        image.src = data.downloadUrl || "";
+        image.alt = fileName;
+        previewWrapper.appendChild(image);
       } else if (contentType.startsWith("video/")) {
-        previewWrapper.innerHTML = `<video src="${data.downloadUrl || ""}" controls preload="metadata"></video>`;
+        previewWrapper = document.createElement("div");
+        previewWrapper.className = "file-preview";
+        const video = document.createElement("video");
+        video.src = data.downloadUrl || "";
+        video.preload = "metadata";
+        previewWrapper.appendChild(video);
+      } else {
+        previewWrapper = document.createElement("span");
+        previewWrapper.className = "file-type-icon";
+        previewWrapper.textContent = fileName.includes(".") ? fileName.split(".").pop().slice(0, 5) : "FILE";
       }
-      info.innerHTML = `<strong>${data.name || item.id}</strong><div class="file-meta">${Math.ceil(Number(data.size || 0) / 1024)}KB / ${contentType || "不明"}</div>`;
-      if (previewWrapper.innerHTML.trim()) {
-        info.appendChild(previewWrapper);
-      }
+      const main = document.createElement("div");
+      main.className = "file-row-main";
+      main.append(previewWrapper, info);
       const actions = document.createElement("div");
       actions.className = "file-actions";
       const open = document.createElement("button");
       open.type = "button";
       open.textContent = "開く";
+      open.setAttribute("aria-label", `${fileName}を開く`);
       open.addEventListener("click", () => openFileViewer(data));
       const download = document.createElement("a");
       download.href = data.downloadUrl || "#";
       download.target = "_blank";
       download.rel = "noopener";
       download.textContent = "別タブ";
+      download.setAttribute("aria-label", `${fileName}を別タブで開く`);
       const remove = document.createElement("button");
       remove.type = "button";
+      remove.className = "delete-file";
       remove.textContent = "削除";
+      remove.setAttribute("aria-label", `${fileName}を削除`);
       remove.addEventListener("click", async () => {
         await storageApi.deleteObject(storageApi.ref(storage, data.storagePath));
         await db.collection(filesPath).doc(item.id).delete();
@@ -288,9 +377,15 @@
         await loadFiles();
       });
       actions.append(open, download, remove);
-      row.append(info, actions);
+      const searchText = `${fileName} ${contentType}`.toLocaleLowerCase("ja");
+      row.dataset.searchText = searchText;
+      row.dataset.fileName = fileName;
+      row.dataset.fileSize = String(Number(data.size || 0));
+      row.dataset.createdAt = String(getTimestamp(data.createdAt));
+      row.append(main, actions);
       list.appendChild(row);
     });
+    applyFileView();
   }
 
   async function loadFolders() {
@@ -305,6 +400,10 @@
     refreshUploadSummary();
   }
 
+  fileSearch.addEventListener("input", applyFileView);
+  fileSort.addEventListener("change", applyFileView);
+  filesListViewButton.addEventListener("click", () => { fileViewMode = "list"; applyFileView(); });
+  filesGridViewButton.addEventListener("click", () => { fileViewMode = "grid"; applyFileView(); });
   classSelect.addEventListener("change", async () => { await loadFolders(); await loadFiles(); refreshUploadSummary(); });
   folderSelect.addEventListener("change", () => { refreshUploadSummary(); loadFiles(); });
   fileViewerClose.addEventListener("click", closeFileViewer);
@@ -426,3 +525,4 @@
     showStatus("資料画面の読み込みに失敗しました。");
   });
 })();
+

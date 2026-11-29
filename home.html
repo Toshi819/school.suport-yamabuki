@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyHub - ホーム</title>
     <link rel="stylesheet" href="./css/style.css" />
-    <link rel="stylesheet" href="./css/home.css?v=20260922-category-colors4" />
+    <link rel="stylesheet" href="./css/home.css?v=20261129-unified-bottom-nav" />
+      <link rel="stylesheet" href="./css/theme.css?v=20261129-dark-problem" />
+    <script src="./js/theme.js?v=20261129"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -26,6 +28,7 @@
         <a href="./schedule-plan.html">時間割を変更</a>
         <a href="./files.html">授業資料</a>
         <a href="./announcements.html">おしらせ</a>
+        <a href="./settings.html">設定</a>
         <a href="./report.html">問題を報告</a>
         <a href="./admin.html">管理者画面</a>
       </aside>
@@ -39,10 +42,10 @@
       </main>
 
       <nav class="bottom-nav" aria-label="メインメニュー">
-        <a href="./home.html">地図</a>
+        <a href="./map.html">地図</a>
         <a href="./problem.html">問題</a>
         <a class="active" href="./home.html">授業</a>
-        <a href="./home.html">カード</a>
+        <a href="./cards.html">カード</a>
         <a href="./files.html">ファイル</a>
       </nav>
     </div>
@@ -53,10 +56,11 @@
     <script>
       window.addEventListener("load", () => {
         const script = document.createElement("script");
-          script.src = "./js/home.js?v=20260923-timetable-auth-ready";
+          script.src = "./js/home.js?v=20261129-mobile-periods";
         document.body.appendChild(script);
       });
     </script>
     <script src="./js/version.js?v=20260922"></script>
   </body>
 </html>
+

@@ -2,24 +2,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 10px 8px 18px;
   color: var(--navy);
 }
 
 .menu-button {
-  width: 38px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   display: grid;
   align-content: center;
+  justify-items: center;
   gap: 5px;
-  padding: 6px 4px;
+  padding: 6px;
   border: 0;
   background: transparent;
 }
 
 .menu-button span {
   display: block;
+  width: 22px;
   height: 3px;
+  border-radius: 2px;
   background: var(--navy);
 }
 
@@ -30,7 +35,9 @@
   left: 0;
   width: min(320px, 86vw);
   height: 100vh;
-  padding: 20px;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
   background: #fff;
   box-shadow: 14px 0 32px rgba(22, 59, 99, 0.18);
   transform: translateX(-105%);
@@ -57,6 +64,7 @@
 
 .side-menu a {
   display: block;
+  min-height: 48px;
   padding: 14px 4px;
   border-top: 1px solid rgba(22, 59, 99, 0.12);
   color: var(--navy);
@@ -79,18 +87,19 @@
   border: none;
   background: rgba(22, 59, 99, 0.08);
   color: var(--navy);
-  padding: 8px 12px;
-  border-radius: 999px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .schedule-card {
   background: var(--card);
-  border-radius: 24px;
+  border-radius: 14px;
   box-shadow: var(--shadow);
-  padding: 18px 16px 14px;
-  border: 2px solid rgba(22, 59, 99, 0.75);
+  padding: 20px;
+  border: 1px solid rgba(22, 59, 99, 0.12);
 }
 
 .schedule-card h2 {
@@ -101,34 +110,35 @@
 
 .timetable-grid {
   display: grid;
-  grid-template-columns: 34px repeat(5, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: 42px repeat(5, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .cell {
-  border-radius: 0;
-  min-height: 58px;
-  border: 1px dashed #0871a7;
+  border-radius: 6px;
+  min-height: 64px;
+  border: 1px solid #dfe7f0;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   background: #f9fbff;
   color: var(--navy);
-  font-weight: 700;
-  padding: 4px 2px;
+  font-weight: 650;
+  padding: 6px 4px;
 }
 
 .cell.header {
   background: #fff;
   border: 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .cell.period {
   background: #fff;
   border: 0;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .timetable-slot {
@@ -138,21 +148,22 @@
 }
 
 .timetable-slot.filled {
-  background: #13a5d1;
-  color: #fff;
+  background: #dceeff;
+  color: #183a5b;
   border-style: solid;
 }
 
-.timetable-slot.filled.category-math { background: #13a5d1; }
+.timetable-slot.filled.category-math { background: #c8e5f4; }
 .timetable-slot.filled.category-japanese { background: #f6c4c4; color: var(--navy); }
 .timetable-slot.filled.category-science { background: #c9ebc9; color: var(--navy); }
 .timetable-slot.filled.category-social { background: #f7d2a8; color: var(--navy); }
-.timetable-slot.filled.category-english { background: #9ed9b0; color: var(--navy); }
+.timetable-slot.filled.category-english { background: #a9dcb6; color: var(--navy); }
 .timetable-slot.filled.category-information { background: #b9dcf7; color: var(--navy); }
 .timetable-slot.filled.category-other { background: #fff1b8; color: var(--navy); }
 
 .timetable-slot .subject {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -162,58 +173,21 @@
 }
 
 .timetable-slot .room {
-  font-size: 0.58rem;
-  color: var(--muted);
-}
-
-.bottom-nav {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  margin-top: 18px;
-  min-height: 64px;
-  border: 1px solid var(--navy);
-  background: #fff;
-}
-
-.bottom-nav a {
-  display: grid;
-  place-items: center;
-  border-right: 1px solid var(--navy);
-  color: var(--text);
-  font-size: 0.72rem;
-}
-
-.bottom-nav a:last-child {
-  border-right: 0;
-}
-
-.bottom-nav .active {
-  position: relative;
-  color: #fff;
-  background: var(--orange);
-  border: 2px solid #8f4612;
-  border-radius: 50%;
-  width: 82px;
-  height: 82px;
-  align-self: start;
-  justify-self: center;
-  margin-top: -24px;
-  z-index: 1;
+  font-size: 0.66rem;
+  color: #4f5f72;
 }
 
 @media (max-width: 620px) {
-  .topbar { padding: 8px 2px 12px; }
-  .brand { font-size: 1.2rem; }
-  .logout-btn { padding: 7px 9px; font-size: .78rem; }
-  .schedule-card { border-radius: 16px; padding: 12px 8px 10px; }
-  .schedule-card h2 { font-size: 1.05rem; margin-bottom: 8px; }
-  .timetable-grid { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); }
-  .cell { min-height: 52px; padding: 3px 1px; }
-  .cell.header { font-size: .75rem; }
-  .cell.period { font-size: .62rem; }
-  .timetable-slot .subject { font-size: .62rem; }
-  .timetable-slot .room { font-size: .5rem; }
-  .bottom-nav { min-height: 58px; margin-top: 12px; }
-  .bottom-nav a { font-size: .65rem; }
-  .bottom-nav .active { width: 72px; height: 72px; margin-top: -20px; }
+  .topbar { gap: 8px; padding: 6px 0 12px; }
+  .brand { font-size: 1.15rem; }
+  .logout-btn { padding: 6px 9px; font-size: .78rem; }
+  .schedule-card { border-radius: 12px; padding: 12px 8px 10px; }
+  .schedule-card h2 { font-size: 1.05rem; margin-bottom: 10px; }
+  .timetable-grid { grid-template-columns: 34px repeat(5, minmax(0, 1fr)); gap: 2px; }
+  .cell { min-height: 58px; padding: 4px 2px; }
+  .cell.header { font-size: .78rem; }
+  .cell.period { font-size: .65rem; }
+  .timetable-slot .subject { font-size: .68rem; }
+  .timetable-slot .room { font-size: .56rem; }
 }
+

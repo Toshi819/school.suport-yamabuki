@@ -43,14 +43,14 @@ python -m http.server 8000
 - `classCards/{classId}_{uid}_{timestamp}`: 授業ごとの本人専用単語カード
 - `leapScores/{uid}_{stage}`: LEAPステージ別ハイスコア
 - `reports/{reportId}`: 問題報告
-- `subjects/{subjectId}/files/{fileId}`: 授業資料のメタデータ
-- `subjects/{subjectId}/folders/{folderId}`: 教材フォルダー
-- `subjects/{subjectId}/folders/{folderId}/files/{fileId}`: フォルダー内資料
+- `users/{uid}/subjects/{subjectId}/files/{fileId}`: ユーザー別の授業資料メタデータ
+- `users/{uid}/subjects/{subjectId}/folders/{folderId}`: ユーザー別の教材フォルダー
+- `users/{uid}/subjects/{subjectId}/folders/{folderId}/files/{fileId}`: ユーザー別フォルダー内資料
 - `counters/userCounter`: `SH-000001`形式のID採番
 
 管理者画面のアカウント管理では、授業資料のメタデータからアカウント別の使用量を再集計し、使用量・上限・使用率を表示します。
 
-パスワード本体はFirestoreに保存せず、Firebase Authenticationで管理します。
+パスワード本体はFirestoreに保存せず、Firebase Authenticationで管理します。新規登録時に入力したメールアドレスをAuthのログインメールとして使用します。ログインはメールアドレスまたはユーザー名に対応し、ユーザー名ログインはCallable Cloud Functionでサーバー側認証します。Google登録はGoogleアカウントでログインします。登録後は確認メールのリンクでメールを確認でき、本人確認画面から再送もできます。
 
 ## 管理者
 
@@ -67,11 +67,25 @@ role: "admin"
 
 `firestore.rules`をFirebaseコンソールへ反映して公開してください。単語カードと授業メモを使う場合も、更新したFirestoreルールの公開が必要です。
 
-資料保存を使う場合は、Firebase Storageを有効化し、`storage.rules`もStorageのRulesへ反映してください。実ファイルは次のパスに保存します。
+資料保存を使う場合は、Firebase Storageを有効化し、`storage.rules`もStorageのRulesへ反映してください。実ファイルはユーザーIDごとに次のパスへ保存します。
 
-- `subjects/{subjectId}/files/{fileId}`
-- `subjects/{subjectId}/folders/{folderId}/files/{fileId}`
+- `users/{uid}/subjects/{subjectId}/files/{fileId}`
+- `users/{uid}/subjects/{subjectId}/folders/{folderId}/files/{fileId}`
+
+## ユーザー名ログイン
+
+新規アカウントのログインメールは実メールアドレスです。ユーザー名でログインする場合は、Callable Cloud FunctionがFirestoreのプロフィールからAuthメールをサーバー側で検索し、パスワードをFirebase Authenticationで検証してからカスタムトークンを返します。メールアドレスはクライアントへ返しません。IP単位でログイン試行を制限します。
+
+Cloud Functionを初回デプロイするには、Node.js 20、Firebase CLIでのログイン、FirebaseプロジェクトのBlazeプランが必要です。リポジトリのルートで次を実行してください。
+
+```powershell
+npm install --prefix functions
+firebase deploy --only functions:signInWithUsername
+```
+
+Firebase ConsoleでEmail/Password認証が有効で、各ユーザーの `users/{uid}.username` が設定されている必要があります。ユーザー名が重複している場合はメールアドレスでログインしてください。
 
 ## レガシー画面
 
 `class.html`、`subjects.html`、`subject-register.html`は旧画面です。現在の主導線は `schedule-plan.html` と `admin.html` です。削除は互換性確認後に行います。
+

@@ -58,6 +58,19 @@
     return typeof getCurrentUser === "function" ? getCurrentUser() : null;
   }
 
+  function getMaxPeriod() {
+    // 授業が存在する最大時限を取得
+    let maxPeriod = 0;
+    dayNames.forEach((day) => {
+      periods.forEach((period) => {
+        if (timetableData?.[day]?.[period]) {
+          maxPeriod = Math.max(maxPeriod, period);
+        }
+      });
+    });
+    return maxPeriod;
+  }
+
   function renderTimetable() {
     if (!timetableGrid) return;
 
@@ -75,7 +88,11 @@
       timetableGrid.appendChild(header);
     });
 
-    periods.forEach((period) => {
+    // 最大時限を取得して、表示する時限を決定
+    const maxPeriod = getMaxPeriod();
+    const displayPeriods = maxPeriod > 0 ? periods.filter((p) => p <= maxPeriod) : [1, 2, 3, 4, 5, 6];
+
+    displayPeriods.forEach((period) => {
       const periodCell = document.createElement("div");
       periodCell.className = "cell period";
       periodCell.textContent = `${period}限`;

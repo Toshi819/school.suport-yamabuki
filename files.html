@@ -4,104 +4,72 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyHub - 資料</title>
-    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/style.css?v=20261129-bottom-nav" />
     <link rel="stylesheet" href="./css/auth.css" />
-    <style>
-      body { background: #f3f5f7; }
-      .files-shell { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
-      .files-card { background: #fff; border: 2px solid rgba(22, 59, 99, .8); border-radius: 20px; padding: 20px; }
-      .files-form { display: grid; gap: 12px; margin: 20px 0; }
-      .files-form label { display: grid; gap: 6px; color: var(--navy); font-weight: 700; }
-      .files-form select, .files-form input { min-height: 44px; border: 1px solid rgba(22, 59, 99, .2); border-radius: 10px; padding: 8px 10px; font: inherit; }
-      .upload-card { display: grid; gap: 14px; background: linear-gradient(180deg, #f9fbff 0%, #edf5ff 100%); border: 1px solid rgba(22, 59, 99, .12); border-radius: 18px; padding: 14px; }
-      .upload-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-      .upload-card-title { font-weight: 800; color: var(--navy); }
-      .quick-select-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 14px; border: 2px dashed rgba(47, 111, 230, .5); background: rgba(255,255,255,.7); color: var(--navy); font-weight: 700; cursor: pointer; }
-      .quick-select-btn input { display: none; }
-      .upload-meta { display: flex; flex-wrap: wrap; gap: 8px; }
-      .upload-chip { display: inline-flex; align-items: center; padding: 8px 10px; border-radius: 999px; background: #fff; border: 1px solid rgba(22, 59, 99, .12); color: var(--navy); font-size: .8rem; }
-      .file-list { display: grid; gap: 10px; }
-      .class-folders { display: grid; gap: 10px; margin: 18px 0; }
-      .class-folder-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border: 1px solid rgba(22, 59, 99, .16); border-radius: 12px; background: #f8fbff; color: var(--navy); cursor: pointer; text-align: left; }
-      .class-folder-card.active { border: 2px solid var(--blue); background: #eef6ff; }
-      .class-folder-card small { color: var(--muted); }
-      .folder-tools { display: flex; gap: 8px; align-items: end; }
-      .folder-tools label { flex: 1; }
-      .file-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid rgba(22, 59, 99, .12); border-radius: 12px; padding: 10px; background: #fff; }
-      .file-meta { color: var(--muted); font-size: .85rem; }
-      .file-preview { width: min(100%, 260px); margin: 8px 0 0; border-radius: 10px; overflow: hidden; border: 1px solid rgba(22, 59, 99, .12); background: #f7faff; }
-      .file-preview img, .file-preview video { display: block; width: 100%; max-height: 200px; object-fit: contain; background: #eef5ff; }
-      .file-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-      .file-actions a, .file-actions button { border: 1px solid rgba(47, 111, 230, .45); border-radius: 9px; background: #fff; color: var(--navy); padding: 7px 10px; cursor: pointer; text-decoration: none; }
-      .file-actions button { border-color: #d95d5d; color: #b64a4a; }
-      .file-viewer-modal { position: fixed; inset: 0; background: rgba(9, 18, 32, 0.82); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 2000; }
-      .file-viewer-modal.visible { display: flex; }
-      .file-viewer-panel { position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr); width: min(94vw, 1100px); height: min(90vh, 860px); background: #101b2b; color: #fff; border-radius: 18px; padding: 14px; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 24px 80px rgba(0, 0, 0, .4); }
-      .file-viewer-header { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 2px 44px 12px 4px; }
-      .file-viewer-heading { min-width: 0; }
-      .file-viewer-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
-      .file-viewer-meta { display: block; margin-top: 3px; color: #b8c6d8; font-size: .8rem; }
-      .file-viewer-close { position: absolute; top: 12px; right: 12px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .1); color: #fff; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; font-size: 1.1rem; }
-      .file-viewer-content { display: flex; align-items: center; justify-content: center; min-height: 0; margin-top: 8px; overflow: auto; background: #07111f; border-radius: 12px; }
-      .file-viewer-content img, .file-viewer-content video, .file-viewer-content iframe { max-width: 100%; max-height: 70vh; border: none; border-radius: 12px; background: #f5f8ff; transition: transform 0.15s ease; transform-origin: center center; }
-      .file-viewer-content iframe { width: 100%; height: 100%; }
-      .file-viewer-content img, .file-viewer-content video { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
-      .file-viewer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; overflow-x: auto; }
-      .file-viewer-tool-group { display: flex; gap: 6px; flex-shrink: 0; }
-      .file-viewer-toolbar button, .file-viewer-toolbar a { border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .1); color: #fff; border-radius: 8px; min-height: 36px; padding: 6px 10px; cursor: pointer; text-decoration: none; white-space: nowrap; }
-      .file-viewer-toolbar button:hover, .file-viewer-toolbar a:hover { background: rgba(255, 255, 255, .2); }
-      .files-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-      .files-header h1 { margin: 0; }
-      .files-header a { white-space: nowrap; }
-      @media (max-width: 800px) {
-        .files-shell { padding: 12px 8px 28px; }
-        .files-card { border-radius: 18px; padding: 14px 12px; }
-        .files-header { align-items: flex-start; flex-direction: column; }
-        .files-header a { width: 100%; text-align: center; }
-        .files-form input, .files-form select { min-height: 52px; font-size: 16px; }
-        .files-form input[type="file"] { padding: 12px 10px; }
-        .files-form button { width: 100%; min-height: 52px; }
-        .files-form .secondary-btn { display: inline-flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; margin-top: 8px; box-sizing: border-box; }
-        .folder-tools { display: grid; gap: 10px; }
-        .folder-tools label { width: 100%; }
-        .file-row { grid-template-columns: 1fr; gap: 8px; padding: 8px 8px; }
-        .file-preview { width: 100%; margin-top: 6px; }
-        .class-folder-card { min-height: 52px; }
-        .file-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-        .file-actions a, .file-actions button { min-height: 42px; display: grid; place-items: center; width: 100%; }
-        .file-viewer-panel { padding: 10px; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
-        .file-viewer-close { top: 8px; right: 10px; width: 32px; height: 32px; }
-        .file-viewer-header { padding-bottom: 8px; }
-        .file-viewer-toolbar { margin-top: 0; }
-        .file-viewer-toolbar button { min-width: 42px; min-height: 42px; }
-        .file-viewer-content { min-height: 0; margin-top: 4px; }
-        .file-viewer-content img, .file-viewer-content video { width: 100%; max-width: 100%; max-height: 100%; border-radius: 0; }
-        .file-viewer-content iframe { min-height: 0; border-radius: 0; }
-      }
-    </style>
+    <link rel="stylesheet" href="./css/files.css?v=20261129-library-redesign" />
+    <link rel="stylesheet" href="./css/theme.css?v=20261129-files-library" />
+    <script src="./js/theme.js?v=20261129"></script>
   </head>
   <body>
-    <main class="files-shell">
-      <section class="files-card">
-        <div class="files-header"><h1>授業資料</h1><a class="secondary-btn" href="./home.html">ホームへ戻る</a></div>
-        <p id="filesStatus" class="file-meta">授業を選択してください。</p>
+    <div class="files-workspace">
+      <aside class="files-sidebar" aria-label="授業一覧">
+        <div class="files-sidebar-heading">
+          <span class="files-eyebrow">LIBRARY</span>
+          <h2>授業</h2>
+        </div>
         <div id="classFolderList" class="class-folders"></div>
-        <form id="filesForm" class="files-form">
-          <div class="upload-card">
-            <div class="upload-card-header"><span class="upload-card-title">資料を追加</span><span class="upload-chip" id="uploadSummary">授業未選択</span></div>
+      </aside>
+
+      <main class="files-main">
+        <header class="files-header">
+          <div>
+            <span class="files-eyebrow">STUDYHUB / LIBRARY</span>
+            <h1>授業資料</h1>
+          </div>
+          <a class="files-home-link" href="./home.html">ホームへ戻る</a>
+        </header>
+
+        <div class="files-toolbar" aria-label="資料の絞り込みと表示設定">
+          <label class="files-class-selector">授業<select id="classSelect" required></select></label>
+          <label class="files-folder-selector">フォルダー<select id="folderSelect"></select></label>
+          <button id="createFolderButton" class="files-folder-create" type="button">＋ フォルダー</button>
+          <label class="files-search">検索<input id="fileSearch" type="search" placeholder="資料名で検索" autocomplete="off" /></label>
+          <label class="files-sort">並び替え<select id="fileSort"><option value="recent">新しい順</option><option value="name">名前順</option><option value="size">サイズ順</option></select></label>
+          <div class="files-view-toggle" role="group" aria-label="表示形式">
+            <button id="filesListView" class="active" type="button" aria-pressed="true">一覧</button>
+            <button id="filesGridView" type="button" aria-pressed="false">グリッド</button>
+          </div>
+        </div>
+
+        <div class="files-context-row">
+          <p id="filesStatus" class="files-status" role="status" aria-live="polite">授業を選択してください。</p>
+          <span id="fileCount" class="files-count">0件</span>
+        </div>
+
+        <details id="uploadPanel" class="upload-panel">
+          <summary><span>資料を追加</span><span id="uploadSummary" class="upload-summary">ファイルを選択</span></summary>
+          <form id="filesForm" class="files-form">
             <label class="quick-select-btn" for="fileInput">ファイルを選ぶ<input id="fileInput" type="file" multiple required /></label>
             <div class="upload-meta">
               <span class="upload-chip" id="selectedClassChip">授業: なし</span>
               <span class="upload-chip" id="selectedFolderChip">フォルダー: ルート</span>
             </div>
-            <label>授業<select id="classSelect" required></select></label>
-            <div class="folder-tools"><label>教材フォルダー<select id="folderSelect"></select></label><button id="createFolderButton" class="secondary-btn" type="button">新規フォルダー</button></div>
-            <div><button class="primary-btn" type="submit">まとめてアップロード</button></div>
-          </div>
-        </form>
-        <div id="fileList" class="file-list"></div>
-      </section>
-    </main>
+            <button class="primary-btn" type="submit">まとめてアップロード</button>
+          </form>
+        </details>
+
+        <div id="fileList" class="file-list list-view" aria-live="polite"></div>
+        <p id="filesEmptyState" class="files-empty" hidden></p>
+        <p id="filesSearchEmpty" class="files-empty" hidden>検索条件に一致する資料がありません。</p>
+      </main>
+    </div>
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <a href="./map.html">地図</a>
+      <a href="./problem.html">問題</a>
+      <a href="./home.html">授業</a>
+      <a href="./cards.html">カード</a>
+      <a class="active" href="./files.html" aria-current="page">ファイル</a>
+    </nav>
     <div id="fileViewerModal" class="file-viewer-modal" aria-hidden="true">
       <div class="file-viewer-panel" role="dialog" aria-modal="true" aria-label="資料プレビュー">
         <button id="fileViewerClose" class="file-viewer-close" type="button" aria-label="閉じる">×</button>
@@ -118,7 +86,8 @@
     <script type="module" src="./firebase.js?v=20260923-fileviewer"></script>
     <script type="module" src="./auth.js?v=20260923-fileviewer"></script>
     <script type="module" src="./js/auth/auth-guard.js?v=20260923-fileviewer"></script>
-    <script type="module" src="./js/files.js?v=20260923-files-entry-mode4"></script>
+    <script type="module" src="./js/files.js?v=20261129-library-redesign"></script>
     <script src="./js/version.js?v=20260923-fileviewer"></script>
   </body>
 </html>
+

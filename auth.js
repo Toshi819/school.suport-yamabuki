@@ -159,7 +159,7 @@
             username: user.displayName || extra.username || "ユーザー",
             email: user.email || extra.email || "",
             role: "student",
-            provider: user.providerData?.[0]?.providerId || extra.provider || "password",
+            provider: extra.provider || user.providerData?.[0]?.providerId || "password",
             verificationStatus: "unverified",
             storageLimitBytes: getStorageLimitBytes("unverified"),
             storageUsedBytes: 0,
@@ -180,7 +180,7 @@
           username: user.displayName || extra.username || existingProfile.username || "ユーザー",
           email: user.email || extra.email || existingProfile.email || "",
           role: existingProfile.role || "student",
-          provider: user.providerData?.[0]?.providerId || extra.provider || existingProfile.provider || "password",
+          provider: extra.provider || user.providerData?.[0]?.providerId || existingProfile.provider || "password",
           verificationStatus: existingProfile.verificationStatus || "unverified",
           storageLimitBytes: existingProfile.storageLimitBytes || getStorageLimitBytes(existingProfile.verificationStatus || "unverified"),
           storageUsedBytes: Number(existingProfile.storageUsedBytes || 0),
@@ -217,16 +217,16 @@
     return userRecord;
   }
 
-  async function registerWithEmail(username, password) {
+  async function registerWithEmail(username, email, password) {
     const safeUsername = String(username || "").trim();
-    const email = toEmail(safeUsername);
+    const safeEmail = String(email || "").trim();
 
-    if (!safeUsername || !password) {
-      throw new Error("ユーザー名とパスワードを入力してください");
+    if (!safeUsername || !safeEmail || !password) {
+      throw new Error("ユーザー名、メールアドレス、パスワードを入力してください");
     }
 
     const users = getLocalUsers();
-    const existingUser = Object.values(users).find((entry) => entry.username === safeUsername || entry.email === email);
+    const existingUser = Object.values(users).find((entry) => entry.username === safeUsername || entry.email === safeEmail);
     if (existingUser) {
       throw new Error("このユーザー名はすでに登録されています");
     }
@@ -234,7 +234,7 @@
     const uid = `local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const user = {
       uid,
-      email,
+      email: safeEmail,
       username: safeUsername,
       displayName: safeUsername,
       provider: "password",
@@ -245,11 +245,11 @@
 
     try {
       if (useRemoteBackend && auth && typeof auth.createUserWithEmailAndPassword === "function") {
-        const firebaseUser = await auth.createUserWithEmailAndPassword(email, password);
+        const firebaseUser = await auth.createUserWithEmailAndPassword(safeEmail, password);
         const userData = firebaseUser.user;
         const firebaseProfile = await ensureUserProfile(userData, {
           username: safeUsername,
-          email,
+          email: safeEmail,
           provider: "password",
         });
         setCurrentUser({ ...userData, ...firebaseProfile });
@@ -265,7 +265,7 @@
 
     const profile = await ensureUserProfile(user, {
       username: safeUsername,
-      email,
+      email: safeEmail,
       provider: "password",
     });
     users[user.uid] = { ...user, ...profile };
@@ -274,18 +274,27 @@
     return { user, profile };
   }
 
-  async function loginWithEmail(username, password) {
-    const safeUsername = String(username || "").trim();
-    const email = safeUsername.includes("@") ? safeUsername : toEmail(safeUsername);
+  async function loginWithEmail(usernameOrEmail, password) {
+    const identifier = String(usernameOrEmail || "").trim();
+    const usesEmail = identifier.includes("@");
+    const email = usesEmail ? identifier : toEmail(identifier);
 
     if (useRemoteBackend) {
       try {
-        const userCredential = await auth.signInWithEmailAndPassword(email, password);
-        const profile = await ensureUserProfile(userCredential.user, {
-          username: safeUsername,
-          email,
-          provider: "password",
-        });
+        let userCredential;
+        if (usesEmail || !auth.signInWithUsername) {
+          userCredential = await auth.signInWithEmailAndPassword(email, password);
+        } else {
+          try {
+            userCredential = await auth.signInWithUsername(identifier, password);
+          } catch (error) {
+            if (!["functions/not-found", "functions/unavailable"].includes(error.code)) throw error;
+            userCredential = await auth.signInWithEmailAndPassword(email, password);
+          }
+        }
+        const profileFields = { email: userCredential.user.email || email, provider: "password" };
+        if (!usesEmail) profileFields.username = identifier;
+        const profile = await ensureUserProfile(userCredential.user, profileFields);
         setCurrentUser({ ...userCredential.user, ...profile });
         return { user: userCredential.user, profile };
       } catch (error) {
@@ -448,3 +457,4 @@
     });
   }
 })();
+
