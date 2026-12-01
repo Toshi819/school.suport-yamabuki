@@ -26,7 +26,7 @@ service cloud.firestore {
 
     match /classes/{classId} {
       allow read, delete: if signedIn()
-        && resource.data.ownerUid == request.auth.uid;
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn()
@@ -37,6 +37,42 @@ service cloud.firestore {
     match /classes/{classId}/files/{fileId} {
       allow read, create, update, delete: if signedIn()
         && get(/databases/$(database)/documents/classes/$(classId)).data.ownerUid == request.auth.uid;
+    }
+
+    match /subjects/{subjectId}/files/{fileId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId}/folders/{folderId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /subjects/{subjectId}/folders/{folderId}/files/{fileId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /users/{uid}/subjects/{subjectId}/files/{fileId} {
+      allow read, create, update, delete: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+    }
+
+    match /users/{uid}/subjects/{subjectId}/folders/{folderId} {
+      allow read, create, update, delete: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+    }
+
+    match /users/{uid}/subjects/{subjectId}/folders/{folderId}/files/{fileId} {
+      allow read, create, update, delete: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+    }
+
+    match /classMembers/{memberId} {
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+      allow delete: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     match /subjects/{subjectId} {
@@ -52,6 +88,42 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid;
       allow read, update, delete: if isAdmin();
+    }
+
+    match /leapScores/{scoreId} {
+      allow create, update: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if signedIn();
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    match /classMemos/{memoId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.classId is string;
+      allow read, delete: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.classId == resource.data.classId;
+    }
+
+    match /classCards/{cardId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.classId is string
+        && request.resource.data.front is string
+        && request.resource.data.back is string;
+      allow read, delete: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.classId == resource.data.classId
+        && request.resource.data.front is string
+        && request.resource.data.back is string;
     }
   }
 }

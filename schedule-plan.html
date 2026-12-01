@@ -177,27 +177,28 @@
         .mobile-grid-wrap {
           display: block;
           overflow-x: auto;
-          margin-top: 12px;
+          margin-top: 8px;
         }
 
         .mobile-grid {
           display: grid;
-          grid-template-columns: 36px repeat(5, minmax(54px, 1fr));
-          min-width: 330px;
+          grid-template-columns: 28px repeat(5, minmax(40px, 1fr));
+          min-width: 100%;
+          gap: 2px;
         }
 
         .mobile-cell {
-          min-height: 54px;
+          min-height: 44px;
           display: flex;
           align-items: center;
           justify-content: center;
           border: 1px dashed #0871a7;
           background: #fff;
           color: var(--navy);
-          font-size: 0.68rem;
+          font-size: 0.55rem;
           font-weight: 700;
           text-align: center;
-          padding: 3px;
+          padding: 1px;
         }
 
         .mobile-cell.header,
@@ -216,23 +217,23 @@
         }
 
         .mobile-cell .subject {
-          font-size: 0.65rem;
-          line-height: 1.15;
+          font-size: 0.55rem;
+          line-height: 1.1;
         }
 
         .mobile-cell .room {
-          font-size: 0.55rem;
+          font-size: 0.45rem;
           color: var(--muted);
         }
 
         .mobile-cell .add-slot {
           width: 100%;
           height: 100%;
-          min-height: 48px;
+          min-height: 36px;
           border: 0;
           background: transparent;
           color: #0871a7;
-          font-size: 1.35rem;
+          font-size: 0.95rem;
           cursor: pointer;
         }
 
