@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="./css/auth.css" />
     <style>
       body {
-        background: #f3f5f7;
+        background: linear-gradient(135deg, #FFFFFF 0%, #F2F2F7 100%);
+        min-height: 100vh;
       }
 
       .shell {
@@ -21,9 +22,11 @@
       .card {
         background: #fff;
         border-radius: 20px;
-        border: 2px solid rgba(22, 59, 99, 0.8);
-        box-shadow: 0 18px 44px rgba(22, 59, 99, 0.12);
+        border: 1px solid rgba(229, 229, 234, 0.6);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
         padding: 20px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
       }
 
       .top-row {
@@ -52,7 +55,7 @@
         align-items: center;
         gap: 12px;
         padding: 12px 0;
-        border-bottom: 1px solid rgba(22, 59, 99, 0.08);
+        border-bottom: 1px solid #E5E5EA;
       }
 
       .settings-row:last-child {
@@ -60,30 +63,75 @@
       }
 
       .settings-label {
-        color: var(--navy);
-        font-weight: 700;
+        color: var(--text-primary, #000);
+        font-weight: 500;
+        font-size: 15px;
+      }
+
+      .ios-switch {
+        position: relative;
+        display: inline-block;
+        width: 51px;
+        height: 31px;
+      }
+
+      .ios-switch input {
+        display: none;
+      }
+
+      .ios-switch .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #CACACC;
+        transition: 0.3s;
+        border-radius: 34px;
+      }
+
+      .ios-switch .slider:before {
+        position: absolute;
+        content: "";
+        height: 27px;
+        width: 27px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .ios-switch input:checked + .slider {
+        background-color: #34C759;
+      }
+
+      .ios-switch input:checked + .slider:before {
+        transform: translateX(20px);
       }
 
       .theme-toggle-button {
         min-height: 44px;
-        padding: 8px 16px;
-        border: 1px solid rgba(22, 59, 99, 0.15);
+        padding: 10px 16px;
+        border: 1px solid #E5E5EA;
         border-radius: 10px;
-        background: rgba(22, 59, 99, 0.08);
-        color: var(--navy);
-        font-weight: 700;
+        background: #F2F2F7;
+        color: #007AFF;
+        font-weight: 600;
+        font-size: 15px;
         cursor: pointer;
-        transition: all 200ms ease;
+        transition: all 0.15s ease;
       }
 
-      .theme-toggle-button:hover {
-        background: rgba(47, 111, 230, 0.12);
-        border-color: rgba(47, 111, 230, 0.3);
+      .theme-toggle-button:active {
+        background: #E5E5EA;
       }
 
       .theme-label {
-        font-size: 0.9rem;
-        color: var(--muted);
+        font-size: 13px;
+        color: #8E8E93;
         margin-top: 4px;
       }
 
@@ -150,7 +198,10 @@
               <div class="settings-label">ダークモード</div>
               <div class="theme-label">アプリの表示モードを切り替えます</div>
             </div>
-            <button id="themeToggleBtn" class="theme-toggle-button">ライトモード</button>
+            <label class="ios-switch">
+              <input type="checkbox" id="themeToggle" />
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
@@ -164,23 +215,21 @@
     <script type="module" src="./js/auth/auth-guard.js?v=20260922-settings"></script>
     <script>
       (function () {
-        const themeToggleBtn = document.getElementById("themeToggleBtn");
+        const themeToggle = document.getElementById("themeToggle");
 
-        function updateThemeButton() {
+        function updateThemeToggle() {
           const currentTheme = window.studyhubTheme?.get?.() || "light";
-          if (themeToggleBtn) {
-            themeToggleBtn.textContent = currentTheme === "dark" ? "☀️ ライトモード" : "🌙 ダークモード";
+          if (themeToggle) {
+            themeToggle.checked = currentTheme === "dark";
           }
         }
 
-        themeToggleBtn?.addEventListener("click", () => {
-          const currentTheme = window.studyhubTheme?.get?.() || "light";
-          const newTheme = currentTheme === "dark" ? "light" : "dark";
+        themeToggle?.addEventListener("change", () => {
+          const newTheme = themeToggle.checked ? "dark" : "light";
           window.studyhubTheme?.set?.(newTheme);
-          updateThemeButton();
         });
 
-        updateThemeButton();
+        updateThemeToggle();
       })();
     </script>
     <script src="./js/version.js?v=20260922"></script>

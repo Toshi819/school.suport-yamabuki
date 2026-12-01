@@ -2,9 +2,24 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    match /classes/{classId}/files/{fileId} {
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /subjects/{subjectId}/files/{fileId} {
+      allow read, write: if isAdmin();
+    }
+    match /subjects/{subjectId}/folders/{folderId}/files/{fileId} {
+      allow read, write: if isAdmin();
+    }
+    match /users/{uid}/subjects/{subjectId}/files/{fileId} {
       allow read, write: if request.auth != null
-        && firestore.get(/databases/(default)/documents/classes/$(classId)).data.ownerUid == request.auth.uid;
+        && (request.auth.uid == uid || isAdmin());
+    }
+    match /users/{uid}/subjects/{subjectId}/folders/{folderId}/files/{fileId} {
+      allow read, write: if request.auth != null
+        && (request.auth.uid == uid || isAdmin());
     }
   }
 }

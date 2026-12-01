@@ -4,6 +4,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F2F2F7 100%);
 }
 
 .auth-card {
@@ -11,8 +12,10 @@
   background: #fff;
   border-radius: 24px;
   padding: 28px 24px 22px;
-  box-shadow: 0 18px 44px rgba(22, 59, 99, 0.14);
-  border: 1px solid rgba(22, 59, 99, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(229, 229, 234, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .auth-card h1 {
@@ -47,50 +50,68 @@
 
 .field input {
   width: 100%;
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: #f9fbff;
-  color: var(--text);
-  font-size: 1rem;
+  border: 1px solid #E5E5EA;
+  border-radius: 10px;
+  padding: 12px 16px;
+  background: #FFFFFF;
+  color: var(--text-primary, #000);
+  font-size: 16px;
+  transition: border-color 0.15s ease;
 }
 
 .field input:focus {
   outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(47, 111, 230, 0.12);
+  border-color: #007AFF;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
 }
 
 .primary-btn, .secondary-btn, .ghost-btn {
   width: 100%;
   border: none;
-  border-radius: 14px;
-  padding: 14px 16px;
-  font-weight: 700;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 15px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: all 0.15s ease;
+  min-height: 44px;
 }
 
 .primary-btn {
-  background: linear-gradient(135deg, var(--orange), #ffb052);
+  background: #007AFF;
   color: white;
-  box-shadow: 0 10px 18px rgba(242, 140, 40, 0.25);
+  box-shadow: none;
+}
+
+.primary-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .secondary-btn {
-  background: #fff;
-  border: 2px solid var(--line);
-  color: var(--navy);
+  background: #F2F2F7;
+  border: none;
+  color: #007AFF;
+  font-weight: 600;
+}
+
+.secondary-btn:active {
+  background: #E5E5EA;
 }
 
 .ghost-btn {
   background: transparent;
-  border: 1px solid var(--line);
-  color: var(--navy);
+  border: 1px solid #E5E5EA;
+  color: #007AFF;
 }
 
-.primary-btn:hover, .secondary-btn:hover, .ghost-btn:hover {
-  transform: translateY(-1px);
+.ghost-btn:active {
+  background: #F2F2F7;
 }
 
 .link-row {

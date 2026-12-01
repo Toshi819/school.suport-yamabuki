@@ -1,4 +1,5 @@
 (function () {
+  console.log("schedule-plan.js: スクリプト開始");
   const dayNames = ["月", "火", "水", "木", "金"];
   const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const grid = document.getElementById("scheduleGrid");
@@ -11,11 +12,17 @@
   const mobilePickerOptions = document.getElementById("mobilePickerOptions");
   const mobilePickerClear = document.getElementById("mobilePickerClear");
   const mobilePickerClose = document.getElementById("mobilePickerClose");
+  
+  console.log("DOM要素チェック:", { grid: !!grid, mobileGrid: !!mobileGrid, form: !!form });
+  
   const auth = window.studyhubFirebase?.auth;
   const db = window.studyhubFirebase?.db;
   const storage = window.studyhubFirebase?.storage;
   const storageApi = window.studyhubFirebase?.storageApi;
   const getCurrentUser = window.studyhubAuth?.getCurrentUser;
+  
+  console.log("Firebase初期化チェック:", { auth: !!auth, db: !!db });
+  
   let subjectCatalog = [];
   let activeMobileSlot = null;
   let selectedCategory = "all";
@@ -101,8 +108,8 @@
     grid.appendChild(Object.assign(document.createElement("div"), { className: "cell head" }));
     dayNames.forEach((day) => grid.appendChild(Object.assign(document.createElement("div"), { className: "cell head", textContent: day })));
 
-    const maxPeriod = getMaxPeriod();
-    const displayPeriods = maxPeriod > 0 ? periods.filter((p) => p <= maxPeriod) : [1, 2, 3, 4, 5, 6];
+    // 常に12限まで表示する
+    const displayPeriods = periods;
 
     displayPeriods.forEach((period) => {
       grid.appendChild(Object.assign(document.createElement("div"), { className: "cell period-label", textContent: `${period}限` }));
@@ -145,8 +152,8 @@
       mobileGrid.appendChild(Object.assign(document.createElement("div"), { className: "mobile-cell header", textContent: day }));
     });
 
-    const maxPeriod = getMaxPeriod();
-    const displayPeriods = maxPeriod > 0 ? periods.filter((p) => p <= maxPeriod) : [1, 2, 3, 4, 5, 6];
+    // 常に12限まで表示する
+    const displayPeriods = periods;
 
     displayPeriods.forEach((period) => {
       mobileGrid.appendChild(Object.assign(document.createElement("div"), { className: "mobile-cell period", textContent: `${period}限` }));
@@ -225,21 +232,31 @@
   });
 
   async function loadSubjectCatalog() {
-    const snapshot = await db.collection("subjects").get();
-    subjectCatalog = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
-    const currentUser = getUser();
-    if (currentUser) {
-      const classesSnapshot = await db.collection("classes").where("ownerUid", "==", currentUser.uid).get();
-      savedClassSubjects = {};
-      classesSnapshot.forEach((item) => {
-        const data = item.data();
-        if (data.day && data.period && data.subjectId) {
-          savedClassSubjects[`${data.day}_${Number(data.period)}`] = data.subjectId;
-        }
-      });
+    console.log("loadSubjectCatalog開始");
+    try {
+      const snapshot = await db.collection("subjects").get();
+      subjectCatalog = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      console.log("subjects読み込み完了:", subjectCatalog.length, "件");
+      const currentUser = getUser();
+      if (currentUser) {
+        const classesSnapshot = await db.collection("classes").where("ownerUid", "==", currentUser.uid).get();
+        savedClassSubjects = {};
+        classesSnapshot.forEach((item) => {
+          const data = item.data();
+          if (data.day && data.period && data.subjectId) {
+            savedClassSubjects[`${data.day}_${Number(data.period)}`] = data.subjectId;
+          }
+        });
+        console.log("保存済みクラス読み込み完了:", Object.keys(savedClassSubjects).length, "件");
+      }
+      console.log("renderGrid呼び出し前");
+      renderGrid();
+      console.log("renderGrid呼び出し後");
+      if (status) status.textContent = subjectCatalog.length ? "曜日と時限に合う授業を選んで登録します。" : "管理者が授業マスタを登録するまで選択できる授業はありません。";
+    } catch (error) {
+      console.error("loadSubjectCatalog エラー:", error);
+      if (status) status.textContent = "授業マスタを読み込めませんでした。";
     }
-    renderGrid();
-    if (status) status.textContent = subjectCatalog.length ? "曜日と時限に合う授業を選んで登録します。" : "管理者が授業マスタを登録するまで選択できる授業はありません。";
   }
 
   async function persistScheduleEntry(subject, currentUser, day, period) {
@@ -343,17 +360,21 @@
   });
 
   (async () => {
+    console.log("初期化開始: authReady チェック");
     const authenticatedUser = window.studyhubFirebase?.authReady
       ? await window.studyhubFirebase.authReady
       : getUser();
+    console.log("認証ユーザー:", authenticatedUser ? "存在" : "未認証");
     if (!authenticatedUser) {
       window.location.href = "./index.html";
       return;
     }
 
+    console.log("loadSubjectCatalog呼び出し");
     loadSubjectCatalog().catch((error) => {
-      console.error(error);
+      console.error("loadSubjectCatalogエラー:", error);
       if (status) status.textContent = "授業マスタを読み込めませんでした。";
     });
   })();
+  console.log("schedule-plan.js: スクリプト終了");
 })();
